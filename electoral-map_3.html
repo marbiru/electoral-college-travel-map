@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electoral College Travel Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B1120;
+    --surface: #131C33;
+    --border: #1E2D4D;
+    --text: #E8ECF4;
+    --muted: #7B8BA8;
+    --accent: #F5C842;
+    --visited: #2D6AE0;
+    --visited-glow: rgba(45, 106, 224, 0.35);
+    --win: #34D399;
+    --lose: #F87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 10px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--text), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  .dashboard {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px 20px 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 28px;
+    text-align: center;
+    min-width: 140px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--visited);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .stat-card.active::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1.1;
+    transition: color 0.3s;
+  }
+
+  .stat-detail {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  #verdict-card {
+    border-color: var(--border);
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+
+  #verdict-card.win {
+    border-color: var(--win);
+    box-shadow: 0 0 30px rgba(52, 211, 153, 0.12);
+  }
+
+  #verdict-card.win .stat-value { color: var(--win); }
+  #verdict-card.lose .stat-value { color: var(--lose); }
+
+  .progress-wrap {
+    max-width: 600px;
+    margin: 12px auto 0;
+    padding: 0 20px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--surface);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--visited), #5B8DEF);
+    border-radius: 8px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  .progress-marker {
+    position: absolute;
+    top: -3px; bottom: -3px;
+    left: 50%;
+    width: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: 0.05em;
+  }
+
+  .map-container {
+    max-width: 960px;
+    margin: 16px auto;
+    padding: 0 20px;
+    position: relative;
+  }
+
+  #us-map {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #us-map .state {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 0.8;
+    cursor: pointer;
+    transition: fill 0.25s, filter 0.25s, stroke 0.25s;
+  }
+
+  #us-map .state:hover {
+    fill: #1A2846;
+    stroke: var(--muted);
+  }
+
+  #us-map .state.visited {
+    fill: var(--visited);
+    stroke: #4A8AF5;
+    filter: drop-shadow(0 0 6px var(--visited-glow));
+  }
+
+  #us-map .state.visited:hover {
+    fill: #4A8AF5;
+  }
+
+  #us-map .state-label {
+    fill: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: central;
+    opacity: 0.7;
+    transition: fill 0.25s, opacity 0.25s;
+  }
+
+  #us-map .state-label.visited {
+    fill: #fff;
+    opacity: 1;
+  }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.15s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .tooltip.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tooltip-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+  }
+
+  .tooltip-ev {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .tooltip-status {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .search-wrap {
+    max-width: 400px;
+    margin: 0 auto 8px;
+    padding: 0 20px;
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 12px 18px 12px 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input::placeholder { color: var(--muted); }
+
+  .search-input:focus {
+    border-color: var(--visited);
+    box-shadow: 0 0 0 3px rgba(45, 106, 224, 0.15);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 34px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 0.95rem;
+  }
+
+  .search-dropdown {
+    position: absolute;
+    left: 20px; right: 20px;
+    top: calc(100% + 4px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .search-dropdown.open { display: block; }
+
+  .search-item {
+    padding: 10px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+    border-bottom: 1px solid rgba(30, 45, 77, 0.5);
+  }
+
+  .search-item:last-child { border-bottom: none; }
+
+  .search-item:hover { background: #1A2846; }
+
+  .search-item .si-name { font-weight: 500; }
+
+  .search-item .si-ev {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .search-item .si-check {
+    color: var(--visited);
+    font-weight: 700;
+    margin-right: 8px;
+  }
+
+  .search-item.is-visited .si-name { color: #93B8F7; }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 20px 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn:hover {
+    background: #1A2846;
+    border-color: var(--muted);
+    transform: translateY(-1px);
+  }
+
+  .state-list-toggle {
+    max-width: 700px;
+    margin: 0 auto 32px;
+    padding: 0 20px;
+  }
+
+  .visited-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .visited-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(45, 106, 224, 0.15);
+    border: 1px solid rgba(45, 106, 224, 0.3);
+    color: #93B8F7;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .visited-tag:hover {
+    background: rgba(248, 113, 113, 0.15);
+    border-color: rgba(248, 113, 113, 0.3);
+    color: var(--lose);
+  }
+
+  .visited-tag .ev { color: var(--accent); font-weight: 700; }
+
+  .empty-msg {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-style: italic;
+    width: 100%;
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .loading-msg {
+    text-align: center;
+    color: var(--muted);
+    padding: 80px 20px;
+    font-size: 0.95rem;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .pop { animation: pop 0.3s ease; transform-origin: center; }
+  .map-ready { animation: fadeIn 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <h1>Electoral College Travel Map</h1>
+  <p class="subtitle">Click the states you've visited — can your travels win the presidency?</p>
+</header>
+
+<div class="dashboard">
+  <div class="stat-card active">
+    <div class="stat-label">States Visited</div>
+    <div class="stat-value" id="states-count">0</div>
+    <div class="stat-detail">of 51 (incl. DC)</div>
+  </div>
+  <div class="stat-card active">
+    <div class="stat-label">Electoral Votes</div>
+    <div class="stat-value" id="ev-count">0</div>
+    <div class="stat-detail">of 538 total</div>
+  </div>
+  <div class="stat-card" id="verdict-card">
+    <div class="stat-label">Verdict</div>
+    <div class="stat-value" id="verdict">—</div>
+    <div class="stat-detail" id="verdict-detail">need 270 to win</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill"></div>
+    <div class="progress-marker"></div>
+  </div>
+  <div class="progress-label">
+    <span>0</span>
+    <span>270 to win</span>
+    <span>538</span>
+  </div>
+</div>
+
+<div class="map-container">
+  <div id="map-loading" class="loading-msg">Loading map…</div>
+  <svg id="us-map" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" style="display:none;"></svg>
+</div>
+
+<div class="search-wrap">
+  <span class="search-icon">⌕</span>
+  <input type="text" class="search-input" id="state-search" placeholder="Search for a state…" autocomplete="off">
+  <div class="search-dropdown" id="search-dropdown"></div>
+</div>
+
+<div class="controls">
+  <button class="btn" onclick="selectAll()">Select All</button>
+  <button class="btn" onclick="clearAll()">Clear All</button>
+</div>
+
+<div class="state-list-toggle">
+  <div class="visited-list" id="visited-list">
+    <div class="empty-msg">Click states on the map to start your journey</div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tooltip-name" id="tooltip-name"></div>
+  <div class="tooltip-ev" id="tooltip-ev"></div>
+  <div class="tooltip-status" id="tooltip-status"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+
+<script>
+const electoralVotes = {
+  "AL":9,"AK":3,"AZ":11,"AR":6,"CA":54,"CO":10,"CT":7,"DE":3,
+  "FL":30,"GA":16,"HI":4,"ID":4,"IL":19,"IN":11,"IA":6,"KS":6,
+  "KY":8,"LA":8,"ME":4,"MD":10,"MA":11,"MI":15,"MN":10,"MS":6,
+  "MO":10,"MT":4,"NE":5,"NV":6,"NH":4,"NJ":14,"NM":5,"NY":28,
+  "NC":16,"ND":3,"OH":17,"OK":7,"OR":8,"PA":19,"RI":4,"SC":9,
+  "SD":3,"TN":11,"TX":40,"UT":6,"VT":3,"VA":13,"WA":12,"WV":4,
+  "WI":10,"WY":3,"DC":3
+};
+
+const stateNames = {
+  "AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California",
+  "CO":"Colorado","CT":"Connecticut","DE":"Delaware","FL":"Florida","GA":"Georgia",
+  "HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas",
+  "KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts",
+  "MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana",
+  "NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico",
+  "NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma",
+  "OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina",
+  "SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont",
+  "VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming",
+  "DC":"District of Columbia"
+};
+
+const fipsToAbbr = {
+  "01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE",
+  "11":"DC","12":"FL","13":"GA","15":"HI","16":"ID","17":"IL","18":"IN","19":"IA",
+  "20":"KS","21":"KY","22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN",
+  "28":"MS","29":"MO","30":"MT","31":"NE","32":"NV","33":"NH","34":"NJ","35":"NM",
+  "36":"NY","37":"NC","38":"ND","39":"OH","40":"OK","41":"OR","42":"PA","44":"RI",
+  "45":"SC","46":"SD","47":"TN","48":"TX","49":"UT","50":"VT","51":"VA","53":"WA",
+  "54":"WV","55":"WI","56":"WY"
+};
+
+const visited = new Set();
+const tooltip = document.getElementById('tooltip');
+
+// Manual pixel positions for small NE state labels (in AlbersUsa 960x600 coords)
+const labelOffsets = {
+  "DC": [838, 332],
+  "DE": [840, 310],
+  "CT": [870, 224],
+  "RI": [880, 238],
+  "NJ": [850, 272],
+  "MD": [845, 295],
+  "MA": [878, 210],
+  "NH": [865, 178],
+  "VT": [845, 168]
+};
+
+// Lines connecting small-state labels to their actual state
+const labelLines = {
+  "DC": [[822, 328], [838, 332]],
+  "DE": [[818, 300], [840, 310]],
+  "CT": [[847, 220], [870, 224]],
+  "RI": [[858, 230], [880, 238]],
+  "NJ": [[832, 268], [850, 272]],
+  "MD": [[810, 300], [845, 295]],
+  "MA": [[848, 207], [878, 210]],
+  "NH": [[838, 180], [865, 178]],
+  "VT": [[822, 172], [845, 168]]
+};
+
+async function loadMap() {
+  try {
+    const resp = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");
+    const us = await resp.json();
+
+    const svg = d3.select("#us-map");
+    const width = 960, height = 600;
+
+    const projection = d3.geoAlbersUsa().scale(1280).translate([width / 2, height / 2]);
+    const path = d3.geoPath().projection(projection);
+
+    const states = topojson.feature(us, us.objects.states).features;
+
+    // Draw states
+    svg.selectAll("path.state")
+      .data(states)
+      .enter()
+      .append("path")
+      .attr("class", "state")
+      .attr("d", path)
+      .attr("id", d => {
+        const fips = String(d.id).padStart(2, '0');
+        return "state-" + (fipsToAbbr[fips] || fips);
+      })
+      .attr("data-state", d => {
+        const fips = String(d.id).padStart(2, '0');
+        return fipsToAbbr[fips] || fips;
+      })
+      .on("click", function(event, d) {
+        const fips = String(d.id).padStart(2, '0');
+        const abbr = fipsToAbbr[fips];
+        if (abbr) toggleState(abbr);
+      })
+      .on("mouseenter", function(event, d) {
+        const fips = String(d.id).padStart(2, '0');
+        const abbr = fipsToAbbr[fips];
+        if (abbr) showTooltip(event, abbr);
+      })
+      .on("mousemove", moveTooltip)
+      .on("mouseleave", hideTooltip);
+
+    // Draw leader lines for small states
+    Object.entries(labelLines).forEach(([abbr, [from, to]]) => {
+      svg.append("line")
+        .attr("x1", from[0]).attr("y1", from[1])
+        .attr("x2", to[0]).attr("y2", to[1])
+        .attr("stroke", "var(--border)")
+        .attr("stroke-width", 0.7)
+        .style("pointer-events", "none")
+        .style("opacity", 0.5);
+    });
+
+    // Add labels
+    states.forEach(d => {
+      const fips = String(d.id).padStart(2, '0');
+      const abbr = fipsToAbbr[fips];
+      if (!abbr) return;
+
+      let cx, cy;
+      if (labelOffsets[abbr]) {
+        [cx, cy] = labelOffsets[abbr];
+      } else {
+        const centroid = path.centroid(d);
+        if (!centroid || isNaN(centroid[0])) return;
+        cx = centroid[0];
+        cy = centroid[1];
+      }
+
+      svg.append("text")
+        .attr("class", "state-label")
+        .attr("id", "label-" + abbr)
+        .attr("x", cx)
+        .attr("y", cy)
+        .text(abbr);
+    });
+
+    document.getElementById("map-loading").style.display = "none";
+    const svgEl = document.getElementById("us-map");
+    svgEl.style.display = "block";
+    svgEl.classList.add("map-ready");
+
+  } catch (err) {
+    document.getElementById("map-loading").textContent =
+      "Failed to load map. Please check your internet connection and refresh.";
+    console.error(err);
+  }
+}
+
+function toggleState(abbr) {
+  const el = document.getElementById(`state-${abbr}`);
+  const label = document.getElementById(`label-${abbr}`);
+  if (visited.has(abbr)) {
+    visited.delete(abbr);
+    if (el) el.classList.remove("visited");
+    if (label) label.classList.remove("visited");
+  } else {
+    visited.add(abbr);
+    if (el) {
+      el.classList.add("visited", "pop");
+      setTimeout(() => el.classList.remove("pop"), 300);
+    }
+    if (label) label.classList.add("visited");
+  }
+  updateDashboard();
+}
+
+function showTooltip(e, abbr) {
+  document.getElementById('tooltip-name').textContent = stateNames[abbr];
+  const ev = electoralVotes[abbr];
+  document.getElementById('tooltip-ev').textContent = `${ev} electoral vote${ev > 1 ? 's' : ''}`;
+  document.getElementById('tooltip-status').textContent =
+    visited.has(abbr) ? '✓ Visited — click to remove' : 'Click to mark as visited';
+  tooltip.classList.add('show');
+  moveTooltip(e);
+}
+
+function moveTooltip(e) {
+  tooltip.style.left = (e.clientX + 14) + 'px';
+  tooltip.style.top = (e.clientY - 10) + 'px';
+}
+
+function hideTooltip() { tooltip.classList.remove('show'); }
+
+function updateDashboard() {
+  let totalEV = 0;
+  visited.forEach(abbr => totalEV += (electoralVotes[abbr] || 0));
+
+  document.getElementById('states-count').textContent = visited.size;
+  document.getElementById('ev-count').textContent = totalEV;
+  document.getElementById('progress-fill').style.width = ((totalEV / 538) * 100) + '%';
+
+  const verdictEl = document.getElementById('verdict');
+  const verdictDetailEl = document.getElementById('verdict-detail');
+  const verdictCard = document.getElementById('verdict-card');
+  verdictCard.classList.remove('win', 'lose');
+
+  if (visited.size === 0) {
+    verdictEl.textContent = '—';
+    verdictDetailEl.textContent = 'need 270 to win';
+  } else if (totalEV >= 270) {
+    verdictEl.textContent = '🏆 WIN';
+    verdictDetailEl.textContent = `${totalEV - 270} votes above the threshold`;
+    verdictCard.classList.add('win');
+  } else {
+    verdictEl.textContent = 'NOT YET';
+    verdictDetailEl.textContent = `${270 - totalEV} more votes needed`;
+    verdictCard.classList.add('lose');
+  }
+  updateVisitedList();
+}
+
+function updateVisitedList() {
+  const list = document.getElementById('visited-list');
+  if (visited.size === 0) {
+    list.innerHTML = '<div class="empty-msg">Click states on the map to start your journey</div>';
+    return;
+  }
+  const sorted = [...visited].sort((a, b) => stateNames[a].localeCompare(stateNames[b]));
+  list.innerHTML = sorted.map(abbr =>
+    `<span class="visited-tag" onclick="toggleState('${abbr}')">${stateNames[abbr]} <span class="ev">${electoralVotes[abbr]}</span></span>`
+  ).join('');
+}
+
+function selectAll() {
+  Object.keys(electoralVotes).forEach(abbr => {
+    visited.add(abbr);
+    const p = document.getElementById(`state-${abbr}`);
+    const l = document.getElementById(`label-${abbr}`);
+    if (p) p.classList.add('visited');
+    if (l) l.classList.add('visited');
+  });
+  updateDashboard();
+}
+
+function clearAll() {
+  visited.clear();
+  document.querySelectorAll('#us-map .state.visited').forEach(p => p.classList.remove('visited'));
+  document.querySelectorAll('#us-map .state-label.visited').forEach(l => l.classList.remove('visited'));
+  updateDashboard();
+}
+
+// State search
+const searchInput = document.getElementById('state-search');
+const searchDropdown = document.getElementById('search-dropdown');
+const allStates = Object.keys(stateNames).sort((a, b) => stateNames[a].localeCompare(stateNames[b]));
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (q.length === 0) {
+    searchDropdown.classList.remove('open');
+    return;
+  }
+  const matches = allStates.filter(abbr => {
+    return stateNames[abbr].toLowerCase().includes(q) || abbr.toLowerCase().includes(q);
+  });
+  if (matches.length === 0) {
+    searchDropdown.innerHTML = '<div class="search-item" style="color:var(--muted);cursor:default;">No matches</div>';
+  } else {
+    searchDropdown.innerHTML = matches.map(abbr => {
+      const isV = visited.has(abbr);
+      return `<div class="search-item ${isV ? 'is-visited' : ''}" data-abbr="${abbr}">
+        <span class="si-name">${isV ? '<span class="si-check">✓</span>' : ''}${stateNames[abbr]} (${abbr})</span>
+        <span class="si-ev">${electoralVotes[abbr]} EV</span>
+      </div>`;
+    }).join('');
+  }
+  searchDropdown.classList.add('open');
+});
+
+searchInput.addEventListener('focus', () => {
+  if (searchInput.value.trim().length > 0) {
+    searchInput.dispatchEvent(new Event('input'));
+  }
+});
+
+searchDropdown.addEventListener('click', (e) => {
+  const item = e.target.closest('.search-item');
+  if (!item || !item.dataset.abbr) return;
+  toggleState(item.dataset.abbr);
+  // Re-render dropdown to update checkmarks
+  searchInput.dispatchEvent(new Event('input'));
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) {
+    searchDropdown.classList.remove('open');
+  }
+});
+
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    searchDropdown.classList.remove('open');
+    searchInput.blur();
+  }
+});
+
+loadMap();
+</script>
+</body>
+</html>
