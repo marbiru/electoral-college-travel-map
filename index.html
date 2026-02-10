@@ -37,7 +37,7 @@
 
   header {
     text-align: center;
-    padding: 40px 20px 10px;
+    padding: 36px 20px 10px;
     position: relative;
   }
 
@@ -80,9 +80,9 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 16px 28px;
+    padding: 14px 26px;
     text-align: center;
-    min-width: 140px;
+    min-width: 130px;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -178,12 +178,86 @@
     letter-spacing: 0.05em;
   }
 
-  .map-container {
+  /* ---- Map + List Below Layout ---- */
+  .map-region {
     max-width: 960px;
-    margin: 16px auto;
+    margin: 20px auto 8px;
     padding: 0 20px;
-    position: relative;
   }
+
+  .state-grid {
+    max-width: 960px;
+    margin: 0 auto 8px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 2px;
+  }
+
+  .state-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.2s;
+    user-select: none;
+    border: 1px solid transparent;
+  }
+
+  .state-list-item:hover {
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+
+  .state-list-item.visited {
+    background: rgba(45, 106, 224, 0.12);
+    border-color: rgba(45, 106, 224, 0.25);
+    color: #93B8F7;
+  }
+
+  .state-list-item.visited:hover {
+    background: rgba(45, 106, 224, 0.2);
+    color: #B0CFFF;
+  }
+
+  .state-list-item .sli-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .state-list-item .sli-ev {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+    margin-left: 6px;
+  }
+
+  .state-list-item.visited .sli-ev,
+  .state-list-item:hover .sli-ev {
+    opacity: 1;
+  }
+
+  .state-list-item .sli-check {
+    width: 14px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-right: 4px;
+    color: var(--visited);
+    font-size: 0.7rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .state-list-item.visited .sli-check { opacity: 1; }
 
   #us-map {
     width: 100%;
@@ -247,116 +321,16 @@
     white-space: nowrap;
   }
 
-  .tooltip.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .tooltip-name {
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-bottom: 2px;
-  }
-
-  .tooltip-ev {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .tooltip-status {
-    color: var(--muted);
-    font-size: 0.72rem;
-  }
-
-  .search-wrap {
-    max-width: 400px;
-    margin: 0 auto 8px;
-    padding: 0 20px;
-    position: relative;
-  }
-
-  .search-input {
-    width: 100%;
-    padding: 12px 18px 12px 42px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .search-input::placeholder { color: var(--muted); }
-
-  .search-input:focus {
-    border-color: var(--visited);
-    box-shadow: 0 0 0 3px rgba(45, 106, 224, 0.15);
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 34px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    pointer-events: none;
-    font-size: 0.95rem;
-  }
-
-  .search-dropdown {
-    position: absolute;
-    left: 20px; right: 20px;
-    top: calc(100% + 4px);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    max-height: 240px;
-    overflow-y: auto;
-    z-index: 50;
-    display: none;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-  }
-
-  .search-dropdown.open { display: block; }
-
-  .search-item {
-    padding: 10px 18px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.85rem;
-    transition: background 0.15s;
-    border-bottom: 1px solid rgba(30, 45, 77, 0.5);
-  }
-
-  .search-item:last-child { border-bottom: none; }
-
-  .search-item:hover { background: #1A2846; }
-
-  .search-item .si-name { font-weight: 500; }
-
-  .search-item .si-ev {
-    color: var(--accent);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
-  .search-item .si-check {
-    color: var(--visited);
-    font-weight: 700;
-    margin-right: 8px;
-  }
-
-  .search-item.is-visited .si-name { color: #93B8F7; }
+  .tooltip.show { opacity: 1; transform: translateY(0); }
+  .tooltip-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+  .tooltip-ev { color: var(--accent); font-weight: 600; }
+  .tooltip-status { color: var(--muted); font-size: 0.72rem; }
 
   .controls {
     display: flex;
     justify-content: center;
     gap: 12px;
-    padding: 8px 20px 20px;
+    padding: 4px 20px 28px;
     flex-wrap: wrap;
   }
 
@@ -378,56 +352,6 @@
     background: #1A2846;
     border-color: var(--muted);
     transform: translateY(-1px);
-  }
-
-  .state-list-toggle {
-    max-width: 700px;
-    margin: 0 auto 32px;
-    padding: 0 20px;
-  }
-
-  .visited-list {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 20px;
-    max-height: 200px;
-    overflow-y: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .visited-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(45, 106, 224, 0.15);
-    border: 1px solid rgba(45, 106, 224, 0.3);
-    color: #93B8F7;
-    font-size: 0.78rem;
-    font-weight: 500;
-    padding: 5px 12px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .visited-tag:hover {
-    background: rgba(248, 113, 113, 0.15);
-    border-color: rgba(248, 113, 113, 0.3);
-    color: var(--lose);
-  }
-
-  .visited-tag .ev { color: var(--accent); font-weight: 700; }
-
-  .empty-msg {
-    color: var(--muted);
-    font-size: 0.82rem;
-    font-style: italic;
-    width: 100%;
-    text-align: center;
-    padding: 8px 0;
   }
 
   .loading-msg {
@@ -457,7 +381,7 @@
 
 <header>
   <h1>Electoral College Travel Map</h1>
-  <p class="subtitle">Click the states you've visited — can your travels win the presidency?</p>
+  <p class="subtitle">Click a state on the map or its name to mark it as visited</p>
 </header>
 
 <div class="dashboard">
@@ -490,15 +414,9 @@
   </div>
 </div>
 
-<div class="map-container">
+<div class="map-region">
   <div id="map-loading" class="loading-msg">Loading map…</div>
   <svg id="us-map" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" style="display:none;"></svg>
-</div>
-
-<div class="search-wrap">
-  <span class="search-icon">⌕</span>
-  <input type="text" class="search-input" id="state-search" placeholder="Search for a state…" autocomplete="off">
-  <div class="search-dropdown" id="search-dropdown"></div>
 </div>
 
 <div class="controls">
@@ -506,11 +424,8 @@
   <button class="btn" onclick="clearAll()">Clear All</button>
 </div>
 
-<div class="state-list-toggle">
-  <div class="visited-list" id="visited-list">
-    <div class="empty-msg">Click states on the map to start your journey</div>
-  </div>
-</div>
+<div class="state-grid" id="state-grid"></div>
+<div style="height:28px;"></div>
 
 <div class="tooltip" id="tooltip">
   <div class="tooltip-name" id="tooltip-name"></div>
@@ -559,113 +474,86 @@ const fipsToAbbr = {
 const visited = new Set();
 const tooltip = document.getElementById('tooltip');
 
-// Manual pixel positions for small NE state labels (in AlbersUsa 960x600 coords)
-const labelOffsets = {
-  "DC": [838, 332],
-  "DE": [840, 310],
-  "CT": [870, 224],
-  "RI": [880, 238],
-  "NJ": [850, 272],
-  "MD": [845, 295],
-  "MA": [878, 210],
-  "NH": [865, 178],
-  "VT": [845, 168]
-};
+// Sort all states alphabetically by name
+const allStatesSorted = Object.keys(stateNames).sort((a, b) => stateNames[a].localeCompare(stateNames[b]));
 
-// Lines connecting small-state labels to their actual state
+function buildStateGrid() {
+  const grid = document.getElementById('state-grid');
+  grid.innerHTML = allStatesSorted.map(abbr =>
+    `<div class="state-list-item" id="sli-${abbr}" data-abbr="${abbr}" onclick="toggleState('${abbr}')">
+      <span class="sli-check">✓</span>
+      <span class="sli-name">${stateNames[abbr]}</span>
+      <span class="sli-ev">${electoralVotes[abbr]}</span>
+    </div>`
+  ).join('');
+}
+
+buildStateGrid();
+
+// Label offsets for small NE states
+const labelOffsets = {
+  "DC": [838, 332], "DE": [840, 310], "CT": [870, 224], "RI": [880, 238],
+  "NJ": [850, 272], "MD": [845, 295], "MA": [878, 210], "NH": [865, 178], "VT": [845, 168]
+};
 const labelLines = {
-  "DC": [[822, 328], [838, 332]],
-  "DE": [[818, 300], [840, 310]],
-  "CT": [[847, 220], [870, 224]],
-  "RI": [[858, 230], [880, 238]],
-  "NJ": [[832, 268], [850, 272]],
-  "MD": [[810, 300], [845, 295]],
-  "MA": [[848, 207], [878, 210]],
-  "NH": [[838, 180], [865, 178]],
-  "VT": [[822, 172], [845, 168]]
+  "DC": [[822, 328], [838, 332]], "DE": [[818, 300], [840, 310]],
+  "CT": [[847, 220], [870, 224]], "RI": [[858, 230], [880, 238]],
+  "NJ": [[832, 268], [850, 272]], "MD": [[810, 300], [845, 295]],
+  "MA": [[848, 207], [878, 210]], "NH": [[838, 180], [865, 178]], "VT": [[822, 172], [845, 168]]
 };
 
 async function loadMap() {
   try {
     const resp = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");
     const us = await resp.json();
-
     const svg = d3.select("#us-map");
     const width = 960, height = 600;
-
     const projection = d3.geoAlbersUsa().scale(1280).translate([width / 2, height / 2]);
     const path = d3.geoPath().projection(projection);
-
     const states = topojson.feature(us, us.objects.states).features;
 
-    // Draw states
     svg.selectAll("path.state")
-      .data(states)
-      .enter()
-      .append("path")
+      .data(states).enter().append("path")
       .attr("class", "state")
       .attr("d", path)
-      .attr("id", d => {
-        const fips = String(d.id).padStart(2, '0');
-        return "state-" + (fipsToAbbr[fips] || fips);
-      })
-      .attr("data-state", d => {
-        const fips = String(d.id).padStart(2, '0');
-        return fipsToAbbr[fips] || fips;
-      })
+      .attr("id", d => "state-" + (fipsToAbbr[String(d.id).padStart(2,'0')] || d.id))
       .on("click", function(event, d) {
-        const fips = String(d.id).padStart(2, '0');
-        const abbr = fipsToAbbr[fips];
+        const abbr = fipsToAbbr[String(d.id).padStart(2,'0')];
         if (abbr) toggleState(abbr);
       })
       .on("mouseenter", function(event, d) {
-        const fips = String(d.id).padStart(2, '0');
-        const abbr = fipsToAbbr[fips];
+        const abbr = fipsToAbbr[String(d.id).padStart(2,'0')];
         if (abbr) showTooltip(event, abbr);
       })
       .on("mousemove", moveTooltip)
       .on("mouseleave", hideTooltip);
 
-    // Draw leader lines for small states
     Object.entries(labelLines).forEach(([abbr, [from, to]]) => {
       svg.append("line")
-        .attr("x1", from[0]).attr("y1", from[1])
-        .attr("x2", to[0]).attr("y2", to[1])
-        .attr("stroke", "var(--border)")
-        .attr("stroke-width", 0.7)
-        .style("pointer-events", "none")
-        .style("opacity", 0.5);
+        .attr("x1", from[0]).attr("y1", from[1]).attr("x2", to[0]).attr("y2", to[1])
+        .attr("stroke", "var(--border)").attr("stroke-width", 0.7)
+        .style("pointer-events", "none").style("opacity", 0.5);
     });
 
-    // Add labels
     states.forEach(d => {
       const fips = String(d.id).padStart(2, '0');
       const abbr = fipsToAbbr[fips];
       if (!abbr) return;
-
       let cx, cy;
-      if (labelOffsets[abbr]) {
-        [cx, cy] = labelOffsets[abbr];
-      } else {
+      if (labelOffsets[abbr]) { [cx, cy] = labelOffsets[abbr]; }
+      else {
         const centroid = path.centroid(d);
         if (!centroid || isNaN(centroid[0])) return;
-        cx = centroid[0];
-        cy = centroid[1];
+        cx = centroid[0]; cy = centroid[1];
       }
-
-      svg.append("text")
-        .attr("class", "state-label")
-        .attr("id", "label-" + abbr)
-        .attr("x", cx)
-        .attr("y", cy)
-        .text(abbr);
+      svg.append("text").attr("class", "state-label").attr("id", "label-" + abbr)
+        .attr("x", cx).attr("y", cy).text(abbr);
     });
 
     document.getElementById("map-loading").style.display = "none";
     const svgEl = document.getElementById("us-map");
     svgEl.style.display = "block";
     svgEl.classList.add("map-ready");
-
   } catch (err) {
     document.getElementById("map-loading").textContent =
       "Failed to load map. Please check your internet connection and refresh.";
@@ -676,17 +564,18 @@ async function loadMap() {
 function toggleState(abbr) {
   const el = document.getElementById(`state-${abbr}`);
   const label = document.getElementById(`label-${abbr}`);
+  const sli = document.getElementById(`sli-${abbr}`);
+
   if (visited.has(abbr)) {
     visited.delete(abbr);
     if (el) el.classList.remove("visited");
     if (label) label.classList.remove("visited");
+    if (sli) sli.classList.remove("visited");
   } else {
     visited.add(abbr);
-    if (el) {
-      el.classList.add("visited", "pop");
-      setTimeout(() => el.classList.remove("pop"), 300);
-    }
+    if (el) { el.classList.add("visited", "pop"); setTimeout(() => el.classList.remove("pop"), 300); }
     if (label) label.classList.add("visited");
+    if (sli) sli.classList.add("visited");
   }
   updateDashboard();
 }
@@ -733,19 +622,6 @@ function updateDashboard() {
     verdictDetailEl.textContent = `${270 - totalEV} more votes needed`;
     verdictCard.classList.add('lose');
   }
-  updateVisitedList();
-}
-
-function updateVisitedList() {
-  const list = document.getElementById('visited-list');
-  if (visited.size === 0) {
-    list.innerHTML = '<div class="empty-msg">Click states on the map to start your journey</div>';
-    return;
-  }
-  const sorted = [...visited].sort((a, b) => stateNames[a].localeCompare(stateNames[b]));
-  list.innerHTML = sorted.map(abbr =>
-    `<span class="visited-tag" onclick="toggleState('${abbr}')">${stateNames[abbr]} <span class="ev">${electoralVotes[abbr]}</span></span>`
-  ).join('');
 }
 
 function selectAll() {
@@ -753,8 +629,10 @@ function selectAll() {
     visited.add(abbr);
     const p = document.getElementById(`state-${abbr}`);
     const l = document.getElementById(`label-${abbr}`);
+    const s = document.getElementById(`sli-${abbr}`);
     if (p) p.classList.add('visited');
     if (l) l.classList.add('visited');
+    if (s) s.classList.add('visited');
   });
   updateDashboard();
 }
@@ -763,63 +641,9 @@ function clearAll() {
   visited.clear();
   document.querySelectorAll('#us-map .state.visited').forEach(p => p.classList.remove('visited'));
   document.querySelectorAll('#us-map .state-label.visited').forEach(l => l.classList.remove('visited'));
+  document.querySelectorAll('.state-list-item.visited').forEach(s => s.classList.remove('visited'));
   updateDashboard();
 }
-
-// State search
-const searchInput = document.getElementById('state-search');
-const searchDropdown = document.getElementById('search-dropdown');
-const allStates = Object.keys(stateNames).sort((a, b) => stateNames[a].localeCompare(stateNames[b]));
-
-searchInput.addEventListener('input', () => {
-  const q = searchInput.value.trim().toLowerCase();
-  if (q.length === 0) {
-    searchDropdown.classList.remove('open');
-    return;
-  }
-  const matches = allStates.filter(abbr => {
-    return stateNames[abbr].toLowerCase().includes(q) || abbr.toLowerCase().includes(q);
-  });
-  if (matches.length === 0) {
-    searchDropdown.innerHTML = '<div class="search-item" style="color:var(--muted);cursor:default;">No matches</div>';
-  } else {
-    searchDropdown.innerHTML = matches.map(abbr => {
-      const isV = visited.has(abbr);
-      return `<div class="search-item ${isV ? 'is-visited' : ''}" data-abbr="${abbr}">
-        <span class="si-name">${isV ? '<span class="si-check">✓</span>' : ''}${stateNames[abbr]} (${abbr})</span>
-        <span class="si-ev">${electoralVotes[abbr]} EV</span>
-      </div>`;
-    }).join('');
-  }
-  searchDropdown.classList.add('open');
-});
-
-searchInput.addEventListener('focus', () => {
-  if (searchInput.value.trim().length > 0) {
-    searchInput.dispatchEvent(new Event('input'));
-  }
-});
-
-searchDropdown.addEventListener('click', (e) => {
-  const item = e.target.closest('.search-item');
-  if (!item || !item.dataset.abbr) return;
-  toggleState(item.dataset.abbr);
-  // Re-render dropdown to update checkmarks
-  searchInput.dispatchEvent(new Event('input'));
-});
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.search-wrap')) {
-    searchDropdown.classList.remove('open');
-  }
-});
-
-searchInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    searchDropdown.classList.remove('open');
-    searchInput.blur();
-  }
-});
 
 loadMap();
 </script>
