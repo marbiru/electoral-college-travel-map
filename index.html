@@ -2,21 +2,6 @@
 <html lang="en">
 <head>
 
-<!-- Open Graph tags (used by Facebook, LinkedIn, etc.) -->
-<meta property="og:title" content="Electoral College Travel Map">
-<meta property="og:description" content="Would the electoral college votes of all the US states you've visited be enough to win the presidency?">
-<meta property="og:image" content="https://marbiru.com/electoral-college-travel-map-share-image.png">
-<meta property="og:url" content="https://marbiru.com/electoral-college-travel-map">
-<meta property="og:type" content="website">
-
-<!-- Twitter Card tags (used by X/Twitter) -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Electoral College Travel Map">
-<meta name="twitter:description" content="Would the electoral college votes of all the US states you've visited be enough to win the presidency?">
-<meta name="twitter:image" content="https://marbiru.com/electoral-college-travel-map-share-image.png">
-<meta name="twitter:site" content="@uribram">
-
-  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Electoral College Travel Map</title>
@@ -390,6 +375,61 @@
 
   .pop { animation: pop 0.3s ease; transform-origin: center; }
   .map-ready { animation: fadeIn 0.4s ease; }
+
+  @media (max-width: 600px) {
+    header { padding: 24px 16px 8px; }
+    h1 { font-size: 1.5rem; }
+    .subtitle { font-size: 0.82rem; }
+
+    .dashboard {
+      gap: 8px;
+      padding: 16px 12px 6px;
+      flex-wrap: nowrap;
+    }
+
+    .stat-card {
+      padding: 10px 10px;
+      min-width: 0;
+      flex: 1;
+      border-radius: 10px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+    }
+
+    .stat-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-detail {
+      font-size: 0.62rem;
+    }
+
+    .progress-wrap { padding: 0 12px; }
+
+    .map-region { padding: 0 8px; margin: 12px auto 4px; }
+
+    .state-grid {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 0 12px;
+      gap: 2px;
+    }
+
+    .state-list-item {
+      padding: 7px 10px;
+      font-size: 0.74rem;
+    }
+
+    .controls { padding: 4px 12px 12px; }
+  }
+
+  @media (min-width: 601px) and (max-width: 900px) {
+    .state-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
 </style>
 </head>
 <body>
